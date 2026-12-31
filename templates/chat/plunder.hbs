@@ -1,0 +1,27 @@
+<div class="pf2e chat-card sns-chat-card" data-sns-card="plunder">
+    <header class="card-header flexrow">
+        <i class="fa-solid fa-sack-dollar"></i>
+        <h3>{{localize "PCS.Plunder.Activity"}}</h3>
+    </header>
+    <div class="tags paizo-style">
+        <span class="tag">{{localize "PCS.Trait.Downtime"}}</span>
+    </div>
+    <div class="card-content">
+        <p>{{actorName}} — {{skillLabel}}{{#if settlement}}, {{settlement}}{{/if}}</p>
+        <p>{{category}}</p>
+        <p><strong>{{gold}} {{localize "PCS.Field.GP"}}</strong></p>
+        {{#if illegal}}
+            <p>{{localize "PCS.Plunder.Illegal"}}</p>
+        {{/if}}
+        {{#if canAccept}}
+            <p>{{localize "PCS.Plunder.DeclineHint"}}</p>
+        {{/if}}
+    </div>
+    {{#if canAccept}}
+        <div class="card-buttons">
+            <button type="button" data-sns-sale-action="accept">
+                {{localize "PCS.Plunder.Accept"}}
+            </button>
+        </div>
+    {{/if}}
+</div>

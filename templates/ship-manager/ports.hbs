@@ -1,0 +1,450 @@
+<section class="tab sns-tab {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
+
+    {{#if isGM}}
+        <div class="sns-actions top">
+            <button type="button" data-action="addPort">
+                <i class="fa-solid fa-plus"></i> {{localize "PCS.Ports.Add"}}
+            </button>
+            <button type="button" data-action="importPorts">
+                <i class="fa-solid fa-file-import"></i> {{localize "PCS.Ports.Import"}}
+            </button>
+            <button type="button" data-action="exportPorts">
+                <i class="fa-solid fa-file-export"></i> {{localize "PCS.Ports.Export"}}
+            </button>
+        </div>
+    {{else}}
+        <p class="hint">{{localize "PCS.Ports.PlayerHint"}}</p>
+    {{/if}}
+
+    {{#if ports.length}}
+        <label class="sns-catalog-search-row sns-port-search-row">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" class="sns-port-search" value="{{portQuery}}"
+                   placeholder="{{localize "PCS.Ports.PortSearch"}}" autocomplete="off" />
+        </label>
+    {{/if}}
+
+    <div class="sns-port-list" data-sns-port-list>
+        {{#each ports}}
+            <article class="sns-port-chip {{#if current}}current{{/if}} {{#if editing}}editing{{/if}}"
+                     data-search="{{search}}"{{#if @root.isGM}} data-port-journal="{{id}}"{{/if}}>
+                <header>
+                    <i class="fa-solid {{profileIcon}}"></i>
+                    <div class="sns-port-title">
+                        <strong>{{name}}</strong>
+                        {{#if favored}}<i class="fa-solid fa-star favored" data-tooltip="{{localize "PCS.Field.Favored"}}"></i>{{/if}}
+                        {{#if current}}<span class="sns-pill">{{localize "PCS.Ports.Moored"}}</span>{{/if}}
+                        {{#if locked}}<i class="fa-solid fa-ban locked" data-tooltip="{{localize "PCS.Infamy.LockedTip"}}"></i>{{/if}}
+                    </div>
+                    <span class="sns-chip-meta">
+                        {{sizeLabel}} · {{profileLabel}}
+                        {{#if level}} · {{localize "PCS.Ports.Gazetteer.Level"}} {{level}}{{/if}}
+                    </span>
+                    <div class="sns-port-header-actions">
+                        {{#if hasJournal}}
+                            <button type="button" data-action="openPortJournal" data-uuid="{{journalUuid}}"
+                                    data-tooltip="{{journalName}}">
+                                <i class="fa-solid fa-book"></i>
+                            </button>
+                        {{/if}}
+                        {{#if @root.isGM}}
+                            <button type="button" data-action="editPort" data-id="{{id}}">
+                                <i class="fa-solid {{#if editing}}fa-check{{else}}fa-pen{{/if}}"></i>
+                                {{#if editing}}{{localize "PCS.Ports.Done"}}{{else}}{{localize "PCS.Ports.Edit"}}{{/if}}
+                            </button>
+                        {{/if}}
+                        {{#if canExpand}}
+                            <button type="button" class="sns-gazetteer-toggle" data-action="openGazetteer" data-id="{{id}}"
+                                    data-tooltip="{{#if gazetteerOpen}}{{localize "PCS.Ports.Gazetteer.Collapse"}}{{else}}{{localize "PCS.Ports.Gazetteer.Expand"}}{{/if}}">
+                                <i class="fa-solid {{#if gazetteerOpen}}fa-chevron-up{{else}}fa-chevron-down{{/if}}"></i>
+                            </button>
+                        {{/if}}
+                    </div>
+                </header>
+
+                {{#if gazetteerOpen}}
+                    <div class="sns-gazetteer-panel">
+                        {{#if traitChips.length}}
+                            <div class="sns-settlement-traits">
+                                {{#each traitChips}}
+                                    <span>{{this}}</span>
+                                {{/each}}
+                            </div>
+                        {{/if}}
+                        {{#if blurb}}
+                            <p class="sns-gazetteer-blurb">{{blurb}}</p>
+                        {{/if}}
+                        {{#if gazetteer.length}}
+                            <dl class="sns-gazetteer">
+                                {{#each gazetteer}}
+                                    <div>
+                                        <dt>{{label}}</dt>
+                                        <dd>{{value}}</dd>
+                                    </div>
+                                {{/each}}
+                            </dl>
+                        {{/if}}
+                        {{#if other}}
+                            <p class="sns-gazetteer-other"><strong>{{localize "PCS.Ports.Gazetteer.Other"}}</strong> {{other}}</p>
+                        {{/if}}
+                        {{#if shownNpcs.length}}
+                            <p class="sns-npc-heading">{{localize "PCS.Ports.Gazetteer.Npcs"}}</p>
+                            <ul class="sns-npc-list">
+                                {{#each shownNpcs}}
+                                    <li class="sns-npc-row {{#if revealed}}revealed{{else}}veiled{{/if}}">
+                                        <p>
+                                            <strong>{{name}}</strong>
+                                            {{#if detail}}<span>{{detail}}</span>{{/if}}
+                                        </p>
+                                        {{#if linked}}
+                                            <button type="button" class="sns-npc-actor" data-action="openActor" data-uuid="{{uuid}}">
+                                                <i class="fa-solid fa-user"></i> {{actorName}}
+                                            </button>
+                                        {{/if}}
+                                        {{#if @root.isGM}}
+                                            <button type="button" class="sns-npc-eye" data-action="togglePortNpcReveal" data-id="{{../id}}" data-key="{{key}}"
+                                                    data-tooltip="{{#if revealed}}{{localize "PCS.Ports.Gazetteer.HideNpc"}}{{else}}{{localize "PCS.Ports.Gazetteer.RevealNpc"}}{{/if}}">
+                                                <i class="fa-solid {{#if revealed}}fa-eye{{else}}fa-eye-slash{{/if}}"></i>
+                                            </button>
+                                        {{/if}}
+                                    </li>
+                                {{/each}}
+                            </ul>
+                        {{/if}}
+                    </div>
+                {{/if}}
+
+                <p class="dim sns-port-brief">
+                    {{localize "PCS.Field.Remaining"}} {{remaining}}/{{@root.settlementCap}}
+                    {{#if @root.isGM}}
+                        {{#if rumorsOpen}}
+                            · {{localize "PCS.Ports.RumorsOpen" count=playerRumors.length}}
+                        {{else}}
+                            · {{localize "PCS.Ports.RumorsClosed"}}
+                        {{/if}}
+                        {{#if rumorCount}}
+                            · {{localize "PCS.Ports.MarketKnown" count=rumorCount}}
+                        {{/if}}
+                        {{#if sizeCircum}} · {{snsSigned sizeCircum}} {{localize "PCS.Infamy.Activity"}}{{/if}}
+                        {{#if infamyDC}} · {{localize "PCS.Field.InfamyDC"}} {{infamyDC}}{{/if}}
+                    {{else if rumorsOpen}}
+                        · {{localize "PCS.Ports.RumorsOpen" count=rumorCount}}
+                    {{else}}
+                        · {{localize "PCS.Ports.RumorsClosed"}}
+                    {{/if}}
+                </p>
+
+                {{#if @root.isGM}}
+                    {{#if notes}}
+                        <p class="sns-port-notes">{{notes}}</p>
+                    {{/if}}
+                {{/if}}
+
+                {{#if @root.isGM}}
+                    <div class="sns-tags compact sns-rumors" data-sns-rumors data-port-id="{{id}}">
+                        <span class="tag-label">{{localize "PCS.Ports.RumorsEdit"}}</span>
+                        {{#each rumors}}
+                            <button type="button" class="sns-tag sns-rumor {{kind}} {{#if fake}}fake{{/if}} {{#if revealed}}revealed{{else}}veiled{{/if}}"
+                                    data-sns-rumor data-port-id="{{../id}}" data-category="{{key}}" data-kind="{{kind}}"
+                                    data-fake="{{fake}}"
+                                    data-tooltip="{{#if fake}}{{localize "PCS.Ports.FalseRumorTip"}}{{else if revealed}}{{localize "PCS.Ports.RumorHideTip"}}{{else}}{{localize "PCS.Ports.RumorRevealTip"}}{{/if}}">
+                                {{label}}
+                                <span class="sns-rumor-kind">{{kindLabel}}</span>
+                            </button>
+                        {{else}}
+                            <span class="hint">{{localize "PCS.Ports.RumorsEmptyGM"}}</span>
+                        {{/each}}
+                    </div>
+                {{else if rumors.length}}
+                    <div class="sns-tags compact sns-rumors">
+                        {{#each rumors}}
+                            <span class="sns-tag {{kind}}">
+                                {{label}}
+                                <span class="sns-rumor-kind">{{kindLabel}}</span>
+                            </span>
+                        {{/each}}
+                    </div>
+                {{/if}}
+
+                {{#if @root.editable}}
+                    <label class="sns-notes sns-crew-notes">{{localize "PCS.Ports.PlayerNotes"}}
+                        <textarea name="settlements.{{id}}.playerNotes" rows="2"
+                                  placeholder="{{localize "PCS.Ports.PlayerNotesPh"}}">{{playerNotes}}</textarea>
+                    </label>
+                {{else if playerNotes}}
+                    <p class="sns-port-notes sns-crew-notes-text">{{playerNotes}}</p>
+                {{/if}}
+
+                <div class="sns-actions">
+                    <button type="button" data-action="setCurrentPort" data-id="{{id}}" {{disabled (not @root.editable)}}>
+                        <i class="fa-solid fa-location-dot"></i>
+                        {{#if current}}{{localize "PCS.Ports.Leave"}}{{else}}{{localize "PCS.Ports.Moor"}}{{/if}}
+                    </button>
+                    <button type="button" data-action="toggleFavored" data-id="{{id}}" {{disabled (not @root.editable)}}>
+                        <i class="fa-solid fa-star"></i>
+                        {{#if favored}}{{localize "PCS.Ports.Unfavor"}}{{else}}{{localize "PCS.Ports.Favor"}}{{/if}}
+                    </button>
+                    {{#if @root.isGM}}
+                        <button type="button" class="danger" data-action="deletePort" data-id="{{id}}">
+                            <i class="fa-solid fa-trash"></i> {{localize "PCS.Ports.Delete"}}
+                        </button>
+                    {{/if}}
+                </div>
+
+                {{#if editing}}
+                    <div class="sns-port-editor">
+                        <div class="sns-grid-3">
+                            <label>{{localize "PCS.Field.Name"}}
+                                <input type="text" name="settlements.{{id}}.name" value="{{name}}" />
+                            </label>
+                            <label>{{localize "PCS.Field.Size"}}
+                                <select name="settlements.{{id}}.size">
+                                    {{selectOptions @root.sizes selected=size valueAttr="value" labelAttr="label"}}
+                                </select>
+                            </label>
+                            <label>{{localize "PCS.Field.Profile"}}
+                                <select name="settlements.{{id}}.profile">
+                                    {{selectOptions @root.profiles selected=profile valueAttr="value" labelAttr="label"}}
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="sns-grid-3">
+                            <label>{{localize "PCS.Field.Region"}}
+                                <select name="settlements.{{id}}.region">
+                                    {{selectOptions @root.regions selected=region valueAttr="value" labelAttr="label"}}
+                                </select>
+                            </label>
+                            <label>{{localize "PCS.Field.GainedHere"}}
+                                <span class="sns-limit-field">
+                                    <input type="number" name="settlements.{{id}}.gained" value="{{gained}}" data-dtype="Number"
+                                           min="0" max="5" />
+                                    {{#if gained}}
+                                        <button type="button" class="sns-reset-limit" data-action="resetPortLimit" data-id="{{id}}"
+                                                data-tooltip="{{localize "PCS.Infamy.ResetLimit"}}">
+                                            <i class="fa-solid fa-rotate-left"></i>
+                                        </button>
+                                    {{/if}}
+                                </span>
+                            </label>
+                            <label>{{localize "PCS.Field.InfamyDC"}}
+                                <input type="number" name="settlements.{{id}}.infamyDC" value="{{infamyDC}}" data-dtype="Number"
+                                       placeholder="{{localize "PCS.Field.Auto"}}" />
+                            </label>
+                        </div>
+
+                        <div class="sns-grid-3">
+                            <label class="sns-checkbox">{{localize "PCS.Field.Locked"}}
+                                <input type="checkbox" name="settlements.{{id}}.locked" value="true" {{checked locked}} />
+                            </label>
+                            <label class="sns-journal-field">{{localize "PCS.Ports.Journal"}}
+                                <div class="sns-journal-row" data-port-journal="{{id}}">
+                                    <input type="text" name="settlements.{{id}}.journalUuid" value="{{journalUuid}}"
+                                           placeholder="{{localize "PCS.Ports.JournalPh"}}" />
+                                    <button type="button" data-action="pickPortJournal" data-id="{{id}}">
+                                        <i class="fa-solid fa-book"></i> {{localize "PCS.Ports.JournalPick"}}
+                                    </button>
+                                    {{#if hasJournal}}
+                                        <button type="button" data-action="openPortJournal" data-uuid="{{journalUuid}}">
+                                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                        </button>
+                                    {{/if}}
+                                </div>
+                                <span class="hint">{{localize "PCS.Ports.JournalHint"}}</span>
+                            </label>
+                        </div>
+
+                        <div class="sns-tags">
+                            <span class="tag-label">{{localize "PCS.Ports.MarketTruth"}}</span>
+                            {{#each cargo}}
+                                <span class="sns-tag {{#if demanded}}demand{{/if}} {{#if glutted}}glut{{/if}}">
+                                    {{label}}
+                                    <button type="button" data-action="toggleTag" data-id="{{../id}}" data-category="{{key}}"
+                                            data-tag="demand" data-tooltip="{{localize "PCS.Field.Demanded"}}">
+                                        <i class="fa-solid fa-arrow-trend-up"></i>
+                                    </button>
+                                    <button type="button" data-action="toggleTag" data-id="{{../id}}" data-category="{{key}}"
+                                            data-tag="glut" data-tooltip="{{localize "PCS.Field.Glutted"}}">
+                                        <i class="fa-solid fa-arrow-trend-down"></i>
+                                    </button>
+                                </span>
+                            {{/each}}
+                        </div>
+
+                        <div class="sns-grid-3">
+                            <label>{{localize "PCS.Ports.Gazetteer.Level"}}
+                                <input type="number" name="settlements.{{id}}.level" value="{{level}}"
+                                       min="0" max="30" placeholder="{{localize "PCS.Ports.Gazetteer.Blank"}}" />
+                            </label>
+                            <label>{{localize "PCS.Ports.Gazetteer.Traits"}}
+                                <input type="text" name="settlements.{{id}}.traits" value="{{traits}}"
+                                       placeholder="{{localize "PCS.Ports.Gazetteer.Blank"}}" />
+                            </label>
+                            <label>{{localize "PCS.Ports.Gazetteer.Government"}}
+                                <input type="text" name="settlements.{{id}}.government" value="{{government}}"
+                                       placeholder="{{localize "PCS.Ports.Gazetteer.Blank"}}" />
+                            </label>
+                        </div>
+                        <div class="sns-grid-3">
+                            <label>{{localize "PCS.Ports.Gazetteer.Population"}}
+                                <input type="text" name="settlements.{{id}}.population" value="{{population}}"
+                                       placeholder="{{localize "PCS.Ports.Gazetteer.Blank"}}" />
+                            </label>
+                            <label>{{localize "PCS.Ports.Gazetteer.Languages"}}
+                                <input type="text" name="settlements.{{id}}.languages" value="{{languages}}"
+                                       placeholder="{{localize "PCS.Ports.Gazetteer.Blank"}}" />
+                            </label>
+                            <label>{{localize "PCS.Ports.Gazetteer.Religions"}}
+                                <input type="text" name="settlements.{{id}}.religions" value="{{religions}}"
+                                       placeholder="{{localize "PCS.Ports.Gazetteer.Blank"}}" />
+                            </label>
+                        </div>
+                        <label class="sns-notes">{{localize "PCS.Ports.Gazetteer.Blurb"}}
+                            <textarea name="settlements.{{id}}.blurb" rows="2"
+                                      placeholder="{{localize "PCS.Ports.Gazetteer.Blank"}}">{{blurb}}</textarea>
+                        </label>
+                        <label class="sns-notes">{{localize "PCS.Ports.Gazetteer.Threats"}}
+                            <textarea name="settlements.{{id}}.threats" rows="2"
+                                      placeholder="{{localize "PCS.Ports.Gazetteer.Blank"}}">{{threats}}</textarea>
+                        </label>
+                        <label class="sns-notes">{{localize "PCS.Ports.Gazetteer.Other"}}
+                            <textarea name="settlements.{{id}}.other" rows="2"
+                                      placeholder="{{localize "PCS.Ports.Gazetteer.Blank"}}">{{other}}</textarea>
+                        </label>
+                        <div class="sns-npc-editor">
+                            <div class="sns-npc-editor-head">
+                                <strong>{{localize "PCS.Ports.Gazetteer.Npcs"}}</strong>
+                                <button type="button" data-action="addPortNpc" data-id="{{id}}">
+                                    <i class="fa-solid fa-plus"></i> {{localize "PCS.Ports.Gazetteer.AddNpc"}}
+                                </button>
+                            </div>
+                            {{#if npcs.length}}
+                                <ul class="sns-npc-list">
+                                    {{#each npcs}}
+                                        <li class="sns-npc-edit" data-npc-drop data-id="{{../id}}" data-key="{{key}}">
+                                            <input type="text" name="settlements.{{../id}}.npc.{{key}}.name" value="{{name}}"
+                                                   placeholder="{{localize "PCS.Ports.Gazetteer.NpcName"}}" />
+                                            <input type="text" name="settlements.{{../id}}.npc.{{key}}.detail" value="{{detail}}"
+                                                   placeholder="{{localize "PCS.Ports.Gazetteer.NpcDetail"}}" />
+                                            <div class="sns-npc-link {{#unless linked}}empty{{/unless}}">
+                                                {{#if linked}}
+                                                    <button type="button" data-action="openActor" data-uuid="{{uuid}}">
+                                                        <i class="fa-solid fa-user"></i> {{actorName}}
+                                                    </button>
+                                                    <button type="button" class="danger" data-action="unlinkPortNpc"
+                                                            data-id="{{../id}}" data-key="{{key}}"
+                                                            data-tooltip="{{localize "PCS.Ports.Gazetteer.UnlinkActor"}}">
+                                                        <i class="fa-solid fa-link-slash"></i>
+                                                    </button>
+                                                {{else}}
+                                                    <span class="hint">{{localize "PCS.Ports.Gazetteer.NpcDropRow"}}</span>
+                                                {{/if}}
+                                            </div>
+                                            <button type="button" class="danger" data-action="deletePortNpc"
+                                                    data-id="{{../id}}" data-key="{{key}}"
+                                                    data-tooltip="{{localize "PCS.Ports.Gazetteer.DeleteNpc"}}">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </li>
+                                    {{/each}}
+                                </ul>
+                            {{/if}}
+                            <p class="sns-npc-dropzone hint" data-npc-drop data-id="{{id}}">
+                                {{localize "PCS.Ports.Gazetteer.NpcDrop"}}
+                            </p>
+                        </div>
+
+                        <label class="sns-notes">{{localize "PCS.Ports.Notes"}}
+                            <textarea name="settlements.{{id}}.notes" rows="2">{{notes}}</textarea>
+                        </label>
+                    </div>
+                {{/if}}
+            </article>
+        {{else}}
+            <p class="sns-empty">{{#if @root.isGM}}{{localize "PCS.Ports.None"}}{{else}}{{localize "PCS.Ports.NonePlayer"}}{{/if}}</p>
+        {{/each}}
+        <p class="sns-empty" data-port-search-empty hidden>{{localize "PCS.Ports.PortSearchNone"}}</p>
+    </div>
+
+    {{#if isGM}}
+        <fieldset class="sns-catalog-panel">
+            <legend>
+                <span class="sns-catalog-legend">
+                    <i class="fa-solid fa-book"></i>
+                    <span>{{localize "PCS.Ports.Catalog"}}</span>
+                </span>
+            </legend>
+            <p class="hint">{{localize "PCS.Ports.CatalogHint"}}</p>
+            <label class="sns-catalog-search-row">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" class="sns-catalog-search" value="{{catalogQuery}}"
+                       placeholder="{{localize "PCS.Ports.CatalogSearch"}}" autocomplete="off" />
+            </label>
+            <div data-sns-catalog>
+            {{#each catalogGroups}}
+                <div class="sns-catalog-block" data-catalog-group data-region="{{id}}">
+                    <p class="sns-catalog-group">
+                        <span class="sns-catalog-grip" draggable="true" data-region-drag
+                              data-tooltip="{{localize "PCS.Ports.DragRegion"}}">
+                            <i class="fa-solid fa-grip-vertical"></i>
+                        </span>
+                        <button type="button" class="sns-catalog-rename" data-action="renameRegion" data-id="{{id}}"
+                                data-tooltip="{{localize "PCS.Ports.RenameRegion"}}">
+                            <span>{{label}}</span>
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <span class="sns-catalog-group-tools">
+                            {{#unless core}}
+                                <button type="button" class="danger sns-catalog-hide" data-action="removeCatalogRegion"
+                                        data-id="{{id}}" data-tooltip="{{localize "PCS.Ports.RemoveRegion"}}">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            {{/unless}}
+                            <button type="button" class="sns-catalog-hide" data-action="hideCatalogRegion" data-id="{{id}}"
+                                    data-tooltip="{{localize "PCS.Ports.HideRegion"}}">
+                                <i class="fa-solid fa-eye-slash"></i> {{localize "PCS.Ports.Hide"}}
+                            </button>
+                        </span>
+                    </p>
+                    <div class="sns-catalog sns-catalog-dropzone">
+                        {{#each ports}}
+                            <span class="sns-catalog-item" draggable="true" data-key="{{key}}">
+                                <span class="sns-catalog-grip" data-tooltip="{{localize "PCS.Ports.DragPort"}}">
+                                    <i class="fa-solid fa-grip-vertical"></i>
+                                </span>
+                                <button type="button" data-action="addCatalogPort" data-key="{{key}}"
+                                        data-search="{{search}}"
+                                        data-tooltip="{{size}} · {{profile}}">
+                                    <i class="fa-solid fa-anchor"></i> {{name}}
+                                </button>
+                                <button type="button" class="danger sns-catalog-drop" data-action="hideCatalogPort"
+                                        data-key="{{key}}" data-tooltip="{{localize "PCS.Ports.HidePort"}}">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </span>
+                        {{else}}
+                            <p class="sns-empty sns-catalog-empty-drop">{{localize "PCS.Ports.DropHere"}}</p>
+                        {{/each}}
+                    </div>
+                </div>
+            {{/each}}
+            <p class="sns-empty" data-catalog-empty hidden>{{localize "PCS.Ports.CatalogNone"}}</p>
+            </div>
+            <div class="sns-catalog-footer">
+                <button type="button" data-action="addCatalogRegion">
+                    <i class="fa-solid fa-plus"></i> {{localize "PCS.Ports.NewRegion"}}
+                </button>
+                {{#if hiddenPortCount}}
+                    <button type="button" data-action="restoreHiddenPorts">
+                        <i class="fa-solid fa-eye"></i> {{localize "PCS.Ports.RestoreHidden" count=hiddenPortCount}}
+                    </button>
+                {{/if}}
+                {{#if hiddenRegionCount}}
+                    <button type="button" data-action="restoreHiddenRegions">
+                        <i class="fa-solid fa-layer-group"></i> {{localize "PCS.Ports.RestoreRegions" count=hiddenRegionCount}}
+                    </button>
+                {{/if}}
+            </div>
+        </fieldset>
+    {{/if}}
+</section>

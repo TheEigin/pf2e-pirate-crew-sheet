@@ -1,0 +1,36 @@
+<div class="pf2e chat-card sns-chat-card" data-sns-card="infamy">
+    <header class="card-header flexrow">
+        <i class="fa-solid fa-skull"></i>
+        <h3>{{#if title}}{{title}}{{else}}{{localize "PCS.Infamy.Activity"}}{{/if}}</h3>
+    </header>
+    <div class="tags paizo-style">
+        <span class="tag">{{localize "PCS.Trait.Downtime"}}</span>
+    </div>
+    <div class="card-content">
+        <p>{{actorName}} — {{skillLabel}}{{#if settlement}}, {{settlement}}{{/if}}</p>
+        <p><strong class="{{degreeKey}}">{{degreeLabel}}</strong></p>
+        {{#if granted}}
+            <p>+{{granted}} {{#if isDisrepute}}{{localize "PCS.Field.Disrepute"}}{{else}}{{localize "PCS.Field.Infamy"}} / {{localize "PCS.Field.Disrepute"}}{{/if}}</p>
+        {{/if}}
+        {{#if capped}}
+            <p>{{localize "PCS.Infamy.Capped"}}</p>
+        {{/if}}
+        {{#if spentTotal}}
+            <p>{{localize "PCS.Infamy.PlunderUsed"}}: {{spentTotal}}</p>
+        {{/if}}
+        {{#unless granted}}
+            {{#if canReroll}}
+                <p>{{localize "PCS.Infamy.RerollHint"}}</p>
+            {{/if}}
+        {{/unless}}
+    </div>
+    {{#unless granted}}
+        {{#if canReroll}}
+            <div class="card-buttons">
+                <button type="button" data-sns-infamy-action="reroll">
+                    {{localize "PCS.Infamy.Reroll"}}
+                </button>
+            </div>
+        {{/if}}
+    {{/unless}}
+</div>

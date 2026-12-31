@@ -1,0 +1,11 @@
+<header class="sns-sheet-banner">
+    <div class="sns-banner-details">
+        <input type="text" class="sns-ship-title-input" name="ship.name" value="{{crew.ship.name}}"
+               placeholder="{{localize "PCS.Field.ShipNamePh"}}" {{disabled (not editable)}} />
+        <p class="sns-banner-meta">
+            <span data-tooltip="{{localize "PCS.Field.ShipLevelHint"}}">{{localize "PCS.Field.LevelShort"}} {{shipLevel}}</span>
+            <span class="sep">·</span>
+            <span>{{infamy.titleLabel}}</span>
+        </p>
+    </div>
+</header>

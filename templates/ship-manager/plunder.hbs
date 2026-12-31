@@ -1,0 +1,210 @@
+<section class="tab sns-tab {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
+
+    <div class="sns-activity-card compact">
+        <h3><i class="fa-solid fa-scale-balanced"></i> {{localize "PCS.Plunder.Activity"}}</h3>
+        <p class="sns-traits"><span>{{localize "PCS.Trait.Downtime"}}</span></p>
+        <div class="sns-actions">
+            <button type="button" data-action="rollSell" {{disabled (not editable)}}>
+                <i class="fa-solid fa-dice-d20"></i> {{localize "PCS.Plunder.Sell"}}
+            </button>
+            <button type="button" data-action="buyPlunder" {{disabled (not editable)}}>
+                <i class="fa-solid fa-cart-plus"></i> {{localize "PCS.Plunder.Buy"}}
+            </button>
+            {{#if isGM}}
+                <button type="button" data-action="buyDirect" {{disabled (not editable)}}>
+                    <i class="fa-solid fa-cart-plus"></i> {{localize "PCS.Plunder.DirectBuy"}}
+                </button>
+                <button type="button" data-action="sellDirect" {{disabled (not editable)}}>
+                    <i class="fa-solid fa-coins"></i> {{localize "PCS.Plunder.DirectSell"}}
+                </button>
+                <button type="button" data-action="plunderHelp">
+                    <i class="fa-solid fa-circle-question"></i> {{localize "PCS.Plunder.Help"}}
+                </button>
+            {{/if}}
+            {{#if currentPort}}
+                <span class="hint">{{localize "PCS.Field.Port"}}: <strong>{{currentPort.name}}</strong></span>
+            {{else}}
+                <span class="hint warn">{{localize "PCS.Plunder.PickPort"}}</span>
+            {{/if}}
+        </div>
+        <div class="sns-hold-line sns-sale-dc">
+            <label class="sns-hold-input" data-tooltip="{{localize "PCS.Plunder.SaleDCHint"}}">
+                {{localize "PCS.Plunder.SaleDC"}}
+                {{#if isGM}}
+                    <button type="button" data-action="adjustScore" data-score="saleDCMod" data-delta="-1">
+                        <i class="fa-solid fa-minus"></i>
+                    </button>
+                    <input type="number" name="saleDCMod" value="{{crew.saleDCMod}}" data-dtype="Number"
+                           min="-10" max="10" step="1" />
+                    <button type="button" data-action="adjustScore" data-score="saleDCMod" data-delta="1">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                {{else}}
+                    <strong>{{numberFormat crew.saleDCMod decimals=0 sign=true}}</strong>
+                {{/if}}
+            </label>
+        </div>
+    </div>
+
+    {{#if crewShare}}
+        <fieldset class="sns-crew-share">
+            <legend><i class="fa-solid fa-users"></i> {{localize "PCS.Crew.ShareTitle"}}</legend>
+            <div class="sns-hold-line">
+                <label class="sns-hold-input sns-debt {{#if crew.crewDebt}}owed{{/if}}">{{localize "PCS.Crew.Debt"}}
+                    {{#if isGM}}
+                        <button type="button" data-action="adjustScore" data-score="crewDebt" data-delta="-1">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <input type="number" name="crewDebt" value="{{crew.crewDebt}}" data-dtype="Number" min="0" />
+                        <button type="button" data-action="adjustScore" data-score="crewDebt" data-delta="1">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    {{else}}
+                        <strong>{{crew.crewDebt}}</strong>
+                    {{/if}}
+                </label>
+                <span>{{localize "PCS.Crew.Paid"}}: <strong>{{crew.crewPaid}}</strong></span>
+                <label class="sns-hold-input">{{localize "PCS.Crew.Morale"}}
+                    {{#if isGM}}
+                        <button type="button" data-action="adjustScore" data-score="morale" data-delta="-1">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <input type="number" name="morale" value="{{crew.morale}}" data-dtype="Number" min="-5" max="5" />
+                        <button type="button" data-action="adjustScore" data-score="morale" data-delta="1">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    {{else}}
+                        <strong>{{crew.morale}}</strong>
+                    {{/if}}
+                </label>
+                {{#if crew.crewDebt}}
+                    <button type="button" data-action="payCrew" {{disabled (not editable)}}>
+                        <i class="fa-solid fa-coins"></i> {{localize "PCS.Crew.Pay"}}
+                    </button>
+                {{/if}}
+            </div>
+        </fieldset>
+    {{/if}}
+
+    {{#if offer}}
+        <div class="sns-offer-banner">
+            <p>{{localize "PCS.Plunder.RepeatHint" gold=offer.gold}}
+                <span class="sns-pill">{{offer.categoryLabel}}</span>
+            </p>
+            <div class="sns-actions">
+                <button type="button" data-action="sellOffer"
+                        {{disabled (or (not @root.editable) (not offer.count))}}>
+                    <i class="fa-solid fa-hand-holding-dollar"></i> {{localize "PCS.Plunder.Repeat"}}
+                </button>
+                <button type="button" data-action="clearOffer" {{disabled (not @root.editable)}}>
+                    <i class="fa-solid fa-user-group"></i> {{localize "PCS.Plunder.NewContacts"}}
+                </button>
+            </div>
+        </div>
+    {{/if}}
+
+    {{#if buyOffer}}
+        <div class="sns-offer-banner">
+            <p>{{localize "PCS.Plunder.BuyRepeatHint" gold=buyOffer.gold}}
+                <span class="sns-pill">{{buyOffer.categoryLabel}}</span>
+            </p>
+            <div class="sns-actions">
+                <button type="button" data-action="buyOffer" {{disabled (not @root.editable)}}>
+                    <i class="fa-solid fa-cart-plus"></i> {{localize "PCS.Plunder.BuyRepeat"}}
+                </button>
+                <button type="button" data-action="clearBuyOffer" {{disabled (not @root.editable)}}>
+                    <i class="fa-solid fa-rotate"></i> {{localize "PCS.Plunder.NewBuyDeal"}}
+                </button>
+            </div>
+        </div>
+    {{/if}}
+
+    {{#if currentPort}}
+        {{#unless isGM}}
+            <p class="hint">{{#if rumorsOpen}}{{localize "PCS.Ports.RumorsSaleOpen"}}{{else}}{{localize "PCS.Ports.RumorsSaleClosed"}}{{/if}}</p>
+        {{/unless}}
+    {{/if}}
+
+    <fieldset class="sns-cargo-table">
+        <legend><i class="fa-solid fa-boxes-stacked"></i> {{localize "PCS.Field.Cargo"}}</legend>
+        <div class="sns-table-wrap">
+            <table class="sns-table sns-cargo">
+                <thead>
+                    <tr>
+                        <th>{{localize "PCS.Field.Cargo"}}</th>
+                        <th class="num">{{localize "PCS.Field.Count"}}</th>
+                        <th class="num">{{localize "PCS.Field.Bulk"}}</th>
+                        {{#if showMarket}}
+                            <th class="num">{{localize "PCS.Field.BaseSale"}}</th>
+                            <th class="num">{{localize "PCS.Field.MaxSale"}}</th>
+                            <th class="num">{{localize "PCS.Field.DC"}}</th>
+                            <th class="num" data-tooltip="{{localize "PCS.Field.BuySaleHint"}}">{{localize "PCS.Field.BuySale"}}</th>
+                        {{/if}}
+                        <th class="num"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each cargo}}
+                        <tr class="{{#if illegal}}illegal{{/if}}">
+                            <td class="cargo-name">
+                                <i class="fa-solid {{icon}}"></i>
+                                <span data-tooltip="{{hint}}">{{name}}</span>
+                                {{#if demanded}}<i class="fa-solid fa-arrow-trend-up demand" data-tooltip="{{localize "PCS.Field.Demanded"}}"></i>{{/if}}
+                                {{#if glutted}}<i class="fa-solid fa-arrow-trend-down glut" data-tooltip="{{localize "PCS.Field.Glutted"}}"></i>{{/if}}
+                                {{#if rumorMismatch}}<i class="fa-solid fa-comment-dots rumor-lie" data-tooltip="{{localize "PCS.Ports.RumorMismatch"}}"></i>{{/if}}
+                            </td>
+                            <td class="num plunder-count">
+                                <button type="button" data-action="adjustPlunder" data-category="{{key}}" data-delta="-1"
+                                        {{disabled (not @root.editable)}}><i class="fa-solid fa-minus"></i></button>
+                                <input type="number" name="plunder.{{key}}" value="{{count}}" data-dtype="Number" min="0"
+                                       {{disabled (not @root.editable)}} />
+                                <button type="button" data-action="adjustPlunder" data-category="{{key}}" data-delta="1"
+                                        {{disabled (not @root.editable)}}><i class="fa-solid fa-plus"></i></button>
+                            </td>
+                            <td class="num dim">{{bulk}}</td>
+                            {{#if @root.showMarket}}
+                                <td class="num">{{base}}%</td>
+                                <td class="num">{{max}}%</td>
+                                <td class="num">{{dc}}</td>
+                                <td class="num dim">{{buyPercent}}%</td>
+                            {{/if}}
+                            <td class="num sns-row-actions-cell">
+                                <div class="sns-row-actions">
+                                    {{#if canRepeat}}
+                                        <button type="button" data-action="sellOffer"
+                                                data-tooltip="{{localize "PCS.Plunder.Repeat"}}"
+                                                {{disabled (or (not @root.editable) (not count))}}>
+                                            <i class="fa-solid fa-repeat"></i>
+                                        </button>
+                                    {{/if}}
+                                    {{#if @root.isGM}}
+                                        <button type="button" data-action="sellDirect" data-category="{{key}}"
+                                                data-tooltip="{{localize "PCS.Plunder.DirectSell"}}"
+                                                {{disabled (or (not @root.editable) (not count))}}>
+                                            <i class="fa-solid fa-coins"></i>
+                                        </button>
+                                    {{/if}}
+                                    <button type="button" data-action="rollSell" data-category="{{key}}"
+                                            data-tooltip="{{localize "PCS.Plunder.Sell"}}"
+                                            {{disabled (or (not @root.editable) (not count))}}>
+                                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>{{localize "PCS.Field.Total"}}</th>
+                        <th class="num">{{plunderTotal}}</th>
+                        <th class="num">{{usedHold}} / {{hold}}</th>
+                        {{#if showMarket}}<th colspan="4"></th>{{/if}}
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </fieldset>
+
+</section>

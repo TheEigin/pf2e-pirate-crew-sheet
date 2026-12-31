@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read module version
+        id: module
+        run: |
+          VERSION=$(node -p "require('./module.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Stamp manifest URLs
+        run: |
+          node -e "
+            const fs = require('fs');
+            const moduleJson = JSON.parse(fs.readFileSync('module.json', 'utf8'));
+            const repo = process.env.GITHUB_REPOSITORY;
+            const version = moduleJson.version;
+            moduleJson.url = 'https://github.com/' + repo;
+            moduleJson.readme = 'https://github.com/' + repo + '/blob/main/README.md';
+            moduleJson.changelog = 'https://github.com/' + repo + '/blob/main/CHANGELOG.md';
+            moduleJson.bugs = 'https://github.com/' + repo + '/issues';
+            moduleJson.manifest = 'https://github.com/' + repo + '/releases/latest/download/module.json';
+            moduleJson.download = 'https://github.com/' + repo + '/releases/download/' + version + '/module.zip';
+            fs.writeFileSync('module.json', JSON.stringify(moduleJson, null, 2) + '\n');
+          "
+
+      - name: Build module.zip
+        run: |
+          zip -r module.zip module.json LICENSE README.md CHANGELOG.md lang scripts styles templates assets
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            module.json
+            module.zip
+          generate_release_notes: true

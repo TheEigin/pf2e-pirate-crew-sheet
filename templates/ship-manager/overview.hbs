@@ -1,0 +1,179 @@
+<section class="tab sns-tab {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
+
+    <section class="sns-roster-block" data-sns-roster>
+        {{#if members.length}}
+            <p class="sns-roster-label">{{localize "PCS.Roster.Party"}}</p>
+            <ul class="sns-roster">
+                {{#each members}}
+                    <li>
+                        <button type="button" class="sns-roster-card" data-action="openActor" data-uuid="{{uuid}}"
+                                data-tooltip="{{tip}}">
+                            <span class="sns-portrait"><img src="{{img}}" alt="" /></span>
+                            <span class="name">{{name}}</span>
+                        </button>
+                    </li>
+                {{/each}}
+            </ul>
+        {{/if}}
+
+        <p class="sns-roster-label">{{localize "PCS.Roster.Title"}}</p>
+        {{#if roster.length}}
+            <ul class="sns-roster">
+                {{#each roster}}
+                    <li class="{{#if missing}}missing{{/if}}" {{#if @root.editable}}data-roster-id="{{id}}"{{/if}}>
+                        <button type="button" class="sns-roster-card" data-action="openActor" data-uuid="{{uuid}}"
+                                {{#if missing}}disabled{{/if}}
+                                data-tooltip="{{tip}}">
+                            <span class="sns-portrait"><img src="{{img}}" alt="" /></span>
+                            <span class="name">{{name}}</span>
+                        </button>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p class="sns-empty">{{localize "PCS.Roster.Empty"}}</p>
+        {{/if}}
+        {{#if editable}}
+            <div class="sns-roster-drop">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>{{localize "PCS.Roster.Drop"}}</span>
+            </div>
+        {{/if}}
+    </section>
+
+    <div class="sns-scores">
+        <div class="sns-score infamy">
+            <header>
+                <i class="fa-solid fa-skull"></i>
+                <span>{{localize "PCS.Field.Infamy"}}</span>
+            </header>
+            <div class="value-row">
+                <button type="button" data-action="adjustScore" data-score="infamy" data-delta="-1"
+                        {{disabled (not editable)}}><i class="fa-solid fa-minus"></i></button>
+                <input type="number" name="infamy" value="{{infamy.value}}" data-dtype="Number" min="0"
+                       {{disabled (not editable)}} />
+                <button type="button" data-action="adjustScore" data-score="infamy" data-delta="1"
+                        {{disabled (not editable)}}><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <div class="sns-bar sns-infamy-track" data-tooltip="{{localize "PCS.Infamy.TrackHint" track=infamy.track title=infamy.trackTitle multiplier=infamy.capMultiplier}}">
+                <span style="width: {{numberFormat infamy.percent decimals=0}}%"></span>
+            </div>
+            <footer class="{{#if infamy.atCap}}at-cap{{/if}}">
+                {{localize "PCS.Field.Cap"}}: {{infamy.value}} / {{infamy.cap}}
+            </footer>
+        </div>
+
+        <div class="sns-score disrepute">
+            <header>
+                <i class="fa-solid fa-hand-fist"></i>
+                <span>{{localize "PCS.Field.Disrepute"}}</span>
+            </header>
+            <div class="value-row">
+                <button type="button" data-action="adjustScore" data-score="disrepute" data-delta="-1"
+                        {{disabled (not editable)}}><i class="fa-solid fa-minus"></i></button>
+                <input type="number" name="disrepute" value="{{disrepute}}" data-dtype="Number" min="0"
+                       {{disabled (not editable)}} />
+                <button type="button" data-action="adjustScore" data-score="disrepute" data-delta="1"
+                        {{disabled (not editable)}}><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <footer>{{localize "PCS.Field.DisreputeHint"}}</footer>
+        </div>
+
+        <div class="sns-score crew">
+            <header>
+                <i class="fa-solid fa-users"></i>
+                <span>{{localize "PCS.Field.Crew"}}</span>
+            </header>
+            <div class="title-name" data-tooltip="{{localize "PCS.Field.CrewTip"}}">{{crewHeadcount.total}}</div>
+            {{#if isGM}}
+                <p class="sns-score-caption">{{localize "PCS.Field.CrewHands"}}</p>
+                <div class="value-row">
+                    <button type="button" data-action="adjustScore" data-score="hands" data-delta="-1">
+                        <i class="fa-solid fa-minus"></i>
+                    </button>
+                    <input type="number" name="hands" value="{{crewHeadcount.hands}}" data-dtype="Number" min="0"
+                           data-tooltip="{{localize "PCS.Field.CrewHands"}}" />
+                    <button type="button" data-action="adjustScore" data-score="hands" data-delta="1">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+            {{/if}}
+            <footer>{{localize "PCS.Field.CrewHint" named=crewHeadcount.named hands=crewHeadcount.hands}}</footer>
+        </div>
+    </div>
+
+    {{#if isGM}}
+        <div class="sns-actions sns-award-row">
+            <button type="button" data-action="awardInfamy">
+                <i class="fa-solid fa-skull"></i> {{localize "PCS.Award.Daring.Title"}}
+            </button>
+            <button type="button" data-action="awardPlunder">
+                <i class="fa-solid fa-sack-dollar"></i> {{localize "PCS.Award.Plunder.Title"}}
+            </button>
+        </div>
+    {{/if}}
+
+    <fieldset class="sns-ship">
+        <legend><i class="fa-solid fa-boxes-stacked"></i> {{localize "PCS.Field.Hold"}}</legend>
+        <div class="sns-hold-line">
+            <span class="sns-treasury">
+                <i class="fa-solid fa-coins"></i>
+                {{localize "PCS.Field.Treasury"}}:
+                <strong>{{treasury}} {{localize "PCS.Field.GP"}}</strong>
+            </span>
+            <label class="sns-hold-input">{{localize "PCS.Field.HoldUsed"}}
+                <strong>{{usedHold}}</strong> /
+                <input type="number" name="ship.hold" value="{{crew.ship.hold}}" data-dtype="Number" min="0" step="10"
+                       {{disabled (not editable)}} />
+            </label>
+            {{#if crewShare}}
+                <span class="sns-debt {{#if crew.crewDebt}}owed{{/if}}">
+                    <i class="fa-solid fa-users"></i>
+                    {{localize "PCS.Crew.Debt"}}:
+                    <strong>{{crew.crewDebt}}</strong>
+                </span>
+                {{#if crew.crewDebt}}
+                    <button type="button" data-action="payCrew" {{disabled (not editable)}}>
+                        <i class="fa-solid fa-coins"></i> {{localize "PCS.Crew.Pay"}}
+                    </button>
+                {{/if}}
+            {{/if}}
+        </div>
+        <label class="sns-notes">{{localize "PCS.Field.Notes"}}
+            <textarea name="ship.notes" rows="2" {{disabled (not editable)}}>{{crew.ship.notes}}</textarea>
+        </label>
+    </fieldset>
+
+    <fieldset>
+        <legend><i class="fa-solid fa-boxes-stacked"></i> {{localize "PCS.Field.Cargo"}}</legend>
+        <ul class="sns-cargo-strip">
+            {{#each cargo}}
+                <li class="{{#if illegal}}illegal{{/if}}" data-tooltip="{{hint}}">
+                    <i class="fa-solid {{icon}}"></i>
+                    <span class="name">{{name}}</span>
+                    <span class="count">{{count}}</span>
+                </li>
+            {{/each}}
+        </ul>
+    </fieldset>
+
+    <fieldset>
+        <legend><i class="fa-solid fa-ranking-star"></i> {{localize "PCS.Field.Thresholds"}}</legend>
+        {{#if thresholds.length}}
+            <ul class="sns-thresholds">
+                {{#each thresholds}}
+                    <li class="{{#if reached}}reached{{/if}}">
+                        <div class="head">
+                            <i class="fa-solid {{#if reached}}fa-circle-check{{else}}fa-lock{{/if}}"></i>
+                            <strong>{{name}}</strong>
+                            <span class="req">{{infamy}}+</span>
+                        </div>
+                        <p>{{benefit}}</p>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p class="sns-empty">{{#if isGM}}{{localize "PCS.Imposition.NoneCategories"}}{{else}}{{localize "PCS.Imposition.NoneCategoriesPlayer"}}{{/if}}</p>
+        {{/if}}
+    </fieldset>
+</section>

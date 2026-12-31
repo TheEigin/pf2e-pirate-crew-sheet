@@ -1,0 +1,676 @@
+{
+  "PCS": {
+    "Settings": {
+      "shipManagement": {
+        "Name": "Ship management",
+        "Hint": "Adds a button on the party header in the Actors directory and opens the crew ledger: Infamy, Plunder, ports, and Impositions."
+      },
+      "playerEdit": {
+        "Name": "Players may edit the ledger",
+        "Hint": "Observers can change plunder, moor, roll downtime checks, and write port notes. Only the GM creates and edits port cards."
+      },
+      "plunderValue": {
+        "Name": "Plunder unit value (gp)",
+        "Hint": "Base price of one point of plunder. The rules treat this as about 100 gp and 50 Bulk."
+      },
+      "crewShare": {
+        "Name": "Crew share",
+        "Hint": "The GM sets how much plunder the crew is owed. Selling for gold does not take a crew share. The party pays the debt with any mix of cargo from the hold."
+      },
+      "infamyCapMultiplier": {
+        "Name": "Infamy cap",
+        "Hint": "Maximum Infamy equals this number times the senior officers' average level. 0 means no cap. The rules use 4."
+      },
+      "injuryVariant": {
+        "Name": "Battle scars",
+        "Hint": "When to offer a roll on the Peg Legs & Eye Patches table.",
+        "Choices": {
+          "off": "Off",
+          "manual": "Macro only",
+          "auto": "When gaining Dying"
+        }
+      },
+      "injuryAutomation": {
+        "Name": "Apply injuries automatically",
+        "Hint": "After the table roll, create the effect on the character at once. Otherwise the GM confirms from the chat card."
+      },
+      "sheetBackground": {
+        "Name": "Ship ledger background",
+        "Hint": "Path to a custom texture. Empty uses assets/ui/background.webp. Reload the world (F5) after changing it."
+      }
+    },
+    "Award": {
+      "Give": "Award",
+      "Amount": "Amount",
+      "Reason": "For",
+      "ReasonPh": "e.g. took a merchant brig",
+      "Daring": {
+        "Title": "Exceptional Daring",
+        "Hint": "By the rules, Infamy comes only from boasting in port. For a rare feat (typically a very hard DC) the GM may grant Disrepute to {party}. Room under the Infamy cap: {room}.",
+        "ReasonPh": "e.g. stormed a pirate-hunter citadel",
+        "Summary": "{party}: Disrepute +{amount} for exceptional daring",
+        "NoRoom": "Disrepute already matches Infamy. Boast in port first to raise Infamy."
+      },
+      "Plunder": {
+        "Title": "Award Plunder",
+        "Hint": "Put cargo in {party}'s hold. This is the shared take: when officers sell a point for gold, the crew takes another.",
+        "Summary": "{party}: +{amount} ({category})"
+      }
+    },
+    "ShipManager": {
+      "Title": "Ship management",
+      "Open": "Open ship management",
+      "Short": "Ship"
+    },
+    "Tab": {
+      "overview": "Overview",
+      "infamy": "Infamy",
+      "plunder": "Plunder",
+      "ports": "Ports",
+      "impositions": "Impositions",
+      "log": "Log"
+    },
+    "Field": {
+      "Infamy": "Infamy",
+      "Disrepute": "Disrepute",
+      "DisreputeHint": "Spent on Impositions; cannot exceed Infamy",
+      "Crew": "Crew",
+      "CrewHands": "Hands",
+      "CrewTip": "Senior officers and named characters above, plus unnamed sailors the GM sets.",
+      "CrewHint": "{named} named · {hands} hands",
+      "Cap": "Cap",
+      "PlunderTotal": "Plunder",
+      "Ship": "Ship",
+      "ShipName": "Name",
+      "ShipNamePh": "Ship name",
+      "ShipLevel": "Level",
+      "ShipLevelHint": "Highest senior officer level",
+      "Hold": "Hold (Bulk)",
+      "HoldUsed": "Used",
+      "Notes": "Notes",
+      "Cargo": "Cargo",
+      "Thresholds": "Thresholds",
+      "LevelShort": "lvl",
+      "Name": "Name",
+      "Size": "Size",
+      "Profile": "Profile",
+      "Port": "Port",
+      "Region": "Region",
+      "Character": "Character",
+      "Skill": "Skill",
+      "SuggestedSkills": "Suggested",
+      "OtherSkills": "Other skills",
+      "DC": "DC",
+      "Roll": "Roll",
+      "Result": "Result",
+      "Vs": "vs",
+      "GP": "gp",
+      "Treasury": "Party treasury",
+      "Count": "Pts",
+      "Bulk": "Bulk",
+      "BaseSale": "Base",
+      "MaxSale": "Max",
+      "BuySale": "Buy",
+      "BuySaleHint": "The local buy price. Demand raises it; glut lowers it to about 90%.",
+      "Total": "Total",
+      "Remaining": "Left",
+      "Favored": "Favored",
+      "FavoredSlots": "Favored port slots",
+      "Status": "Status",
+      "GainedHere": "Gained here",
+      "InfamyDC": "Infamy DC",
+      "Auto": "auto",
+      "Locked": "Locked",
+      "Market": "Demand",
+      "Demanded": "In demand",
+      "Glutted": "Glutted",
+      "Cost": "Cost"
+    },
+    "Trait": {
+      "Downtime": "downtime"
+    },
+    "Degree": {
+      "criticalSuccess": "Critical Success",
+      "success": "Success",
+      "failure": "Failure",
+      "criticalFailure": "Critical Failure"
+    },
+    "Infamy": {
+      "Activity": "Influence Infamy",
+      "ActivityHint": "A downtime day in port: boast of your deeds. Success raises Infamy and Disrepute. Plunder may be spent as proof.",
+      "RollHint": "Pick a character, then a skill. Deception, Intimidation, and Performance are suggested first; other skills follow. One downtime day in port. The DC is hidden. You may spend plunder before the roll: +2 item bonus per point.",
+      "SecretDC": "DC of this check.",
+      "NeedPort": "Moor first: Ports tab, then Moor. Infamy is earned on shore.",
+      "NeedProof": "Without plunder the tales ring hollow. Spend it as proof of your deeds.",
+      "TrackHint": "Titles run up to {track} ({title}). The party cap is the multiplier {multiplier} times the officers' average level.",
+      "AtCap": "The cap is now {cap}. The track ends at {track}. Set the cap multiplier to 0 in the module settings if you want no cap.",
+      "ImpositionSpellChatHint": "Select creatures, then click the save.",
+      "ImpositionSpellSave": "{name}: DC {dc}",
+      "ImpositionSpellAttack": "Attack {bonus}",
+      "ImpositionSpellAttackFlavor": "{name}: spell attack {bonus}",
+      "SpellDC": "DC {dc}",
+      "SpellFormulaTip": "10 + caster proficiency {prof} + ship level {level} + reputation rank {rank} = DC {dc}",
+      "SpellAttackFormulaTip": "Caster proficiency {prof} + ship level {level} + reputation rank {rank} = {bonus}",
+      "AgainstAC": "AC {ac}",
+      "NoThresholdsYet": "No reputation categories yet.",
+      "SmallPort": "Small port",
+      "LargePort": "Large city",
+      "Success": "The crowd is hooked. +1 Infamy and Disrepute.",
+      "CritSuccess": "The crowd roars. +2 Infamy and Disrepute.",
+      "Failure": "The tales fall flat. You may immediately spend 3 plunder to reroll (once per day).",
+      "Roll": "Influence Infamy",
+      "PortLimits": "Port limits",
+      "ResetLimit": "Reset this port's limit",
+      "Modifiers": "Check modifiers",
+      "ModifierTotal": "Total",
+      "PortSize": "Port size",
+      "LockedTip": "They booed you; no more boasting here",
+      "PortLocked": "{name} ran you out. Wait for a new threshold.",
+      "PortCapped": "{name} has already yielded {cap} points.",
+      "PlunderBonus": "Spent plunder ({count})",
+      "FavoredPort": "Favored port",
+      "SpendPlunder": "Spend plunder (proof)",
+      "SpendPlunderHint": "Before the roll: each point grants a +2 item bonus. Optional, but a crowd without trophies is harder to impress.",
+      "Capped": "The settlement or party cap trimmed some of the points.",
+      "PlunderUsed": "Plunder spent",
+      "RerollHint": "Spend 3 plunder to reroll the check immediately.",
+      "Reroll": "Reroll (3 plunder)",
+      "RerollNeed": "Not enough plunder to reroll.",
+      "RerollUnavailable": "This roll cannot be rerolled.",
+      "SpendExpired": "The spend is no longer valid. Start the activity again."
+    },
+    "Daring": {
+      "Activity": "Exceptional Daring",
+      "ActivityHint": "A downtime day: a rare feat against a very hard DC. Success grants Disrepute while Infamy is higher than Disrepute.",
+      "Roll": "Daring",
+      "RollHint": "Pick a character, then a skill. Deception, Intimidation, and Performance are suggested first; other skills follow. One downtime day. Very hard DC, known only to the GM. Success grants Disrepute, not Infamy. How often you roll is up to you. You need Infamy higher than Disrepute.",
+      "CritSuccess": "The deed echoes in every harbor. +2 Disrepute.",
+      "Success": "They will whisper about this. +1 Disrepute.",
+      "Failure": "Nobody is impressed. No Disrepute.",
+      "CritFailure": "It looked pathetic. No Disrepute."
+    },
+    "Plunder": {
+      "Activity": "Sell Plunder",
+      "RollHint": "Pick a character, then a skill. Diplomacy and Mercantile Lore are suggested first; other skills follow. One day, one unit. The price depends on how far the roll total is above or below the DC. The DC is hidden.",
+      "NoSkill": "Nobody in the party has a skill to roll.",
+      "Sell": "Sell",
+      "PickPort": "Moor at a port on the Ports tab first.",
+      "Empty": "The hold is empty.",
+      "NoPort": "No port selected.",
+      "NotEnough": "Not enough cargo: {category}.",
+      "NotEnoughGold": "The party treasury does not have {gold} gp.",
+      "NoTreasury": "This party has no treasury to take gold from.",
+      "HoldFull": "The hold is full: {used} / {hold} bulk.",
+      "Illegal": "This cargo is illegal. A law-abiding port will barely touch it.",
+      "Accept": "Accept the deal",
+      "DeclineHint": "Declining spends nothing but the downtime day.",
+      "Buy": "Buy plunder",
+      "BuyHint": "Pick a character and a skill, then haggle. One unit. The price appears in chat: accept the deal or leave it. While the price stands, the same category can be bought again with no new roll.",
+      "BuyConfirm": "Buy {amount} × {category} for {gold} gp?",
+      "BuyDeclineHint": "You can leave the deal. The price stays, and this category can be bought later.",
+      "BuyRepeat": "Buy another at this price",
+      "BuyRepeatHint": "The purchase price still stands: {gold} gp.",
+      "NewBuyDeal": "Haggle again",
+      "BuyOfferCleared": "The purchase price is cleared. You can haggle again.",
+      "BuyOfferGone": "That purchase price is no longer valid. Roll the purchase again.",
+      "AlreadyBought": "This purchase has already been accepted.",
+      "NoBuy": "This cargo is not for sale here.",
+      "Repeat": "Sell at yesterday's price",
+      "RepeatHint": "Yesterday's offer still stands: {gold} gp.",
+      "DirectBuy": "Buy without a roll",
+      "DirectBuyHint": "No character check. The default is the port's listed price; you can change it.",
+      "DirectSell": "Sell without a roll",
+      "DirectSellHint": "No character check. The default is the port's average price; you can change it.",
+      "DirectSellGold": "Price per unit",
+      "SaleDC": "Sale DC modifier",
+      "SaleDCHint": "The GM sets a modifier to the sale DC. 0 means no change. Positive makes selling harder; negative makes it easier.",
+      "NewContacts": "Seek new buyers",
+      "OfferCleared": "The last offer is gone. You can roll again tomorrow.",
+      "OfferGone": "That offer is no longer valid. Roll a new sale.",
+      "OfferCategory": "The standing offer is only for {category}.",
+      "AlreadySold": "This deal has already been accepted.",
+      "GMTitle": "Sale terms",
+      "BuyHintPlayer": "The exact price is settled at the counter.",
+      "MarketHiddenHint": "True demand, price, and DC are known to the GM. Players only see opened rumors.",
+      "Help": "How this works",
+      "HelpTitle": "Selling plunder",
+      "HelpClose": "Got it",
+      "HelpLead": "A sale takes one downtime day in port and removes one unit of the chosen cargo. Pick a character, then a skill: Diplomacy and Mercantile Lore are suggested first, other skills follow. Price depends on the difference between the roll total and the DC. PF2e degrees of success do not change the percent by themselves.",
+      "HelpDC": "DC = the normal DC for the average senior-officer level (15 at 1st level) + port size + cargo category + port profile + demand (−3) or glut (+2) + favored port (−1) + the GM modifier. The GM modifier ranges from −10 to +10 and defaults to 0. The final DC is at least 5. If the port has a separate market size, the sale uses that size.",
+      "HelpPrice": "Percent = this port and cargo's base percent + (roll total − DC) × 3. The result is rounded and clamped between the minimum and maximum. Gold per unit = round(unit value × percent / 100). Unit value comes from the module settings and defaults to 100 gp.",
+      "HelpMarket": "Demand raises the base price and the ceiling, and lowers the DC. Glut lowers the price and raises the DC. Without demand, a large market pays less. The true market stays hidden. Rumors start closed: the GM opens them separately and can give players false demand. The sale still uses the true market.",
+      "HelpDeal": "After the roll, the deal can be accepted or declined. Declining spends only the day; the cargo stays in the hold. While the offer stands, further units of the same category sell for the same gold price, with no new roll.",
+      "HelpGM": "A status bonus to selling or buying, and the sea sacrifice, are set on the Imposition category. The GM can sell without a roll: the default price is the midpoint between minimum and maximum, and it can be changed. Several units can be sold at once."
+    },
+    "Crew": {
+      "ShareTitle": "Crew share",
+      "Paid": "Already paid",
+      "Morale": "Morale",
+      "Debt": "Crew share owed",
+      "Payment": "Pay the crew",
+      "Pay": "Pay",
+      "NoDebt": "The crew is paid up.",
+      "NothingSelected": "No cargo selected.",
+      "DebtHint": "The crew is owed {debt} points. Spend any mix of cargo — it need not match what you sold.",
+      "Sacrifice": "Sacrifice to the sea",
+      "SacrificeActivityHint": "Once per week, sacrifice a prisoner or crewman to gain Disrepute.",
+      "SacrificeHint": "The category {name} unlocks the sea sacrifice at {infamy} Infamy. Once per week you may sacrifice a prisoner or crewman for 1d3 Disrepute. Returning the victim to life costs 1d6 Disrepute.",
+      "SacrificeDo": "Make the sacrifice",
+      "SacrificeLocked": "The sea sacrifice is still locked."
+    },
+    "Ports": {
+      "Add": "New port",
+      "PlayerHint": "Moor to boast and sell plunder. You can leave crew notes on a port card.",
+      "None": "No ports yet. Add one, save it to the catalog, or load a file.",
+      "NonePlayer": "The GM has not added any ports yet.",
+      "NewPort": "Unnamed port",
+      "Delete": "Delete",
+      "DeleteConfirm": "Remove {name} from the ledger?",
+      "NoSlots": "Favored port slots left: {slots}.",
+      "Moor": "Moor",
+      "Leave": "Weigh anchor",
+      "Moored": "moored",
+      "Favor": "Favored",
+      "Unfavor": "Clear mark",
+      "Edit": "Edit",
+      "Done": "Done",
+      "IntelDemand": "sells well",
+      "IntelGlut": "few buyers",
+      "RumorsClosed": "rumors closed",
+      "RumorsOpen": "rumors: {count}",
+      "RumorsEdit": "Rumors",
+      "RumorsEmptyGM": "Right-click to add a false rumor",
+      "RumorRevealTip": "Click to reveal this rumor to players",
+      "RumorHideTip": "Click to hide this rumor again",
+      "FalseRumor": "False rumor",
+      "FalseRumorHint": "Players will hear this rumor even if the market is different.",
+      "FalseRumorAdd": "Add",
+      "FalseRumorTip": "False rumor. Click to remove it.",
+      "FalseRumorTrue": "That matches the market. Reveal the true rumor with a click.",
+      "MarketTruth": "Market",
+      "MarketKnown": "market: {count}",
+      "RumorMismatch": "The rumor does not match the market",
+      "RumorsSaleClosed": "Rumors for this port are still closed.",
+      "RumorsSaleOpen": "Sale demand is shown from rumors. It may not match the true price.",
+      "Catalog": "Port catalog",
+      "CatalogHint": "Click a harbor to add it to the crew ledger. Drag the grip to another category. The X removes a harbor from the catalog; restore hidden ones with the button at the bottom.",
+      "CatalogSearch": "Find in the catalog…",
+      "CatalogNone": "No matching ports.",
+      "PortSearch": "Find among your ports…",
+      "PortSearchNone": "No matching ports in the ledger.",
+      "PlayerNotes": "Crew notes",
+      "PlayerNotesPh": "Tavern, berth, who remembers us…",
+      "GMNotes": "Port notes",
+      "Notes": "Port notes",
+      "Hide": "Hide",
+      "HideRegion": "Hide this category",
+      "HideBuiltin": "Hide catalog harbors",
+      "ShowBuiltin": "Show catalog harbors",
+      "RenameRegion": "Rename category",
+      "NewRegion": "New category",
+      "NewRegionPh": "e.g. Sea of Raiders",
+      "RegionAdded": "Added category {name}.",
+      "RemoveRegion": "Remove",
+      "RemoveRegionConfirm": "Delete the {name} category? Its harbors move to Custom harbors.",
+      "DragPort": "Drag to another category",
+      "DragRegion": "Drag this category up or down",
+      "DropHere": "Drop a harbor here",
+      "SaveRegions": "Save",
+      "RestoreHidden": "Restore hidden ports ({count})",
+      "RestoreRegions": "Show hidden categories again ({count})",
+      "HidePort": "Remove from catalog",
+      "HidePortConfirm": "Remove {name} from the catalog? The crew ledger card is untouched.",
+      "Journal": "Journal",
+      "JournalPh": "optional: drop a journal or paste a link",
+      "JournalPick": "Choose journal",
+      "JournalHint": "Optional. Pick a journal or page, or drop one on the port card or into this field.",
+      "JournalNone": "No journals you can see in this world.",
+      "JournalMissing": "Journal not found, or you cannot see it.",
+      "JournalDropNeed": "Drop a Foundry journal or one of its pages.",
+      "Added": "{name} was added to the ledger.",
+      "Export": "Export",
+      "Import": "Import",
+      "SaveLibrary": "Save custom to catalog",
+      "Exported": "Saved a file with {count} ports and {regions} regions.",
+      "Imported": "Added {count} port(s).",
+      "ImportEmpty": "That file has no ports.",
+      "ImportNone": "Every port in the file is already in the ledger.",
+      "LibrarySaved": "Saved {count} custom preset(s) to the catalog. Built-in harbors are not copied.",
+      "LibraryNone": "Nothing new to save: built-in harbors already live in the catalog.",
+      "LibraryRemoved": "{name} was removed from the catalog.",
+      "Gazetteer": {
+        "Blank": "optional",
+        "Level": "Level",
+        "Traits": "Traits",
+        "Blurb": "Description",
+        "Government": "Government",
+        "Population": "Population",
+        "Languages": "Languages",
+        "Religions": "Religions",
+        "Threats": "Threats",
+        "Other": "Other",
+        "Npcs": "Significant characters",
+        "Open": "Stat block",
+        "Expand": "Show details",
+        "Collapse": "Hide details",
+        "LinkActor": "Link actor",
+        "UnlinkActor": "Unlink actor",
+        "RevealNpc": "Show to players",
+        "HideNpc": "Hide from players",
+        "AddNpc": "Add character",
+        "NewNpc": "New character",
+        "NpcName": "Name",
+        "NpcDetail": "Who they are and what they do",
+        "DeleteNpc": "Remove character",
+        "NpcDropRow": "Drop an actor here",
+        "NpcDrop": "Drop an actor here to add a character, or onto a row to link that actor.",
+        "NoActors": "There are no actors in this world to link."
+      }
+    },
+    "Roster": {
+      "Title": "Crew",
+      "Drop": "Drag an actor from the Actors tab or a compendium",
+      "Empty": "Empty. The GM drops crew and named character statblocks here.",
+      "NotActor": "Drop an actor statblock, not an image.",
+      "Remove": "Remove from crew",
+      "RemoveConfirm": "Remove {name} from the crew?",
+      "RemoveHint": "Right-click to remove",
+      "Missing": "Actor not found. It was deleted or you cannot see it.",
+      "Duplicate": "That actor is already on the crew.",
+      "Full": "The crew list is full (24).",
+      "Party": "Senior officers"
+    },
+    "Log": {
+      "Clear": "Clear log",
+      "ClearConfirm": "Erase the whole crew history?",
+      "Delete": "Delete entry",
+      "DeleteConfirm": "Delete this journal entry?<br><em>{text}</em>",
+      "DeleteMissing": "That entry is no longer in the journal.",
+      "Export": "Export journal",
+      "Exported": "Crew journal saved.",
+      "Import": "Import journal",
+      "ImportConfirm": "Replace the current crew journal with this file? Party treasury is left unchanged.",
+      "Imported": "Crew journal loaded.",
+      "ImportInvalid": "That file does not look like a crew journal snapshot.",
+      "NoteAdd": "Add entry",
+      "NotePh": "Something the module does not log on its own",
+      "NoteEmpty": "Write the entry text first.",
+      "Empty": "Nothing logged yet.",
+      "InfamyGained": "Infamy +{amount} ({reason})",
+      "PlunderSpent": "Spent plunder: {amount} ({reason})",
+      "PlunderGained": "Plunder +{amount} ({category}, {reason})",
+      "PlunderLost": "Plunder −{amount} ({category}, {reason})",
+      "Sold": "Sold {category} for {gold} gp in {settlement}",
+      "SoldDirect": "Sold without a roll: {amount} × {category} for {gold} gp in {settlement}",
+      "Daring": "Exceptional daring: Disrepute +{amount} ({reason})",
+      "Bought": "Bought {amount} × {category} in {settlement} for {gold} gp",
+      "Imposition": "Imposition “{name}” for {cost} Disrepute",
+      "Adjusted": "Adjusted: Infamy {infamy}, Disrepute {disrepute} ({reason})",
+      "Sacrifice": "Sea sacrifice: +{amount} Disrepute",
+      "OfferCleared": "Seeking new buyers in port",
+      "PortLimitReset": "Infamy limit reset in {name}"
+    },
+    "Injury": {
+      "Title": "Battle scars",
+      "Hint": "When a pirate is dropped, Fortitude decides whether the wound stays for life.",
+      "Roll": "Roll an injury",
+      "Apply": "Apply",
+      "Reroll": "Reroll",
+      "SaveLabel": "Battle scar",
+      "PromptIntro": "Fortitude save for {actor}. DC = 10 + 5 × the Dying value gained.",
+      "PromptPick": "Pick a character. The Fortitude DC is 10 + 5 × the Dying value.",
+      "AutoPrompt": "{actor} gained Dying. Fortitude (DC {dc}) against a battle scar?",
+      "DyingValue": "Dying value",
+      "SkipSave": "Roll the table immediately",
+      "NoTarget": "Select a token or assign a character.",
+      "NoCreature": "Injuries only apply to creatures.",
+      "NoFortitude": "This actor has no Fortitude save.",
+      "Applied": "{name} — {actor}.",
+      "Resisted": "Fortitude held. No scar.",
+      "Escalated": "A second moderate facial cut counts as a major scar.",
+      "Excessive": "This injury is already stacked too far. Consider a reroll.",
+      "AutoApplied": "The effect was applied to the character.",
+      "minorScar": {
+        "Name": "Minor scar",
+        "Text": "Interesting, but only cosmetic."
+      },
+      "moderateScar": {
+        "Name": "Moderate scar",
+        "Text": "A cut on the face. The first grants a +1 circumstance bonus to Charisma-based skill checks. A later cut counts as a major scar."
+      },
+      "majorScar": {
+        "Name": "Major scar",
+        "Text": "A severe facial cut: −1 circumstance penalty to Charisma-based skill checks (penalties stack). At the GM's option, pirates may admire the look (+1 circumstance to Deception, Diplomacy, or Intimidation against other pirates)."
+      },
+      "finger": {
+        "Name": "Lost finger",
+        "Text": "For every 3 fingers lost, −1 to the Dexterity modifier (up to 10 fingers)."
+      },
+      "wound": {
+        "Name": "Impressive wound",
+        "Text": "−1 to the Constitution modifier. Effects stack (up to 4 wounds)."
+      },
+      "eye": {
+        "Name": "Lost eye",
+        "Text": "−2 penalty on all sight-based Perception checks. Losing the second eye blinds."
+      },
+      "leg": {
+        "Name": "Lost leg",
+        "Text": "−10 feet to ground Speed. Losing the second nearly ends walking. Regeneration restores the limb."
+      },
+      "hand": {
+        "Name": "Lost hand",
+        "Text": "Cannot use two-handed items. A spellcaster can still provide somatic components with one hand."
+      },
+      "arm": {
+        "Name": "Lost arm",
+        "Text": "−1 to the Strength modifier; cannot use two-handed items. A spellcaster can still provide somatic components with one arm."
+      }
+    },
+    "Threshold": {
+      "none": "Unknown",
+      "Reached": "New Infamy threshold",
+      "BenefitUnlock": "Unlocks the {name} category.",
+      "BenefitHalves": "Impositions in {name} cost half.",
+      "BenefitSale": "{value} status bonus to selling plunder.",
+      "BenefitBuy": "{value} status bonus to buying plunder.",
+      "BenefitSacrifice": "Once per week the crew may make a sea sacrifice for 1d3 Disrepute.",
+      "BenefitFavored": "Favored ports: {slots}. The newest gives a {bonus} status bonus to Infamy checks; earlier ports give more."
+    },
+    "Imposition": {
+      "Locked": "This Imposition is still locked.",
+      "NotEnough": "You need {cost} Disrepute.",
+      "Add": "New imposition",
+      "Edit": "Edit imposition",
+      "Delete": "Delete",
+      "DeleteConfirm": "Delete the imposition {name}?",
+      "Export": "Export",
+      "Import": "Import",
+      "EditCatalog": "Edit catalog",
+      "DoneCatalog": "Done",
+      "AddGroup": "New category",
+      "EditGroup": "Edit category",
+      "DeleteGroup": "Delete category",
+      "DeleteGroupConfirm": "Delete the category {name} and its impositions ({count})?",
+      "GroupName": "Category name",
+      "GroupInfamy": "Opens at Infamy",
+      "GroupInfamyHint": "The category and its services unlock when the crew's Infamy reaches this value. 0 means it is available immediately.",
+      "GroupHalves": "Discount an earlier category",
+      "GroupHalvesHint": "Once this category is open, services in the chosen earlier category cost half.",
+      "GroupHalvesNone": "No discount",
+      "GroupHalvesShort": "half price: {name}",
+      "GroupSaleBonus": "Sale bonus",
+      "GroupSaleBonusHint": "Status bonus to the Sell Plunder check while this category is open. 0 means no bonus. If several categories are open, the highest bonus applies.",
+      "GroupBuyBonus": "Purchase bonus",
+      "GroupBuyBonusHint": "Status bonus to the purchase check while this category is open. 0 means no bonus. If several categories are open, the highest bonus applies.",
+      "GroupSaleBonusShort": "sale {value}",
+      "GroupBuyBonusShort": "purchase {value}",
+      "GroupSacrifice": "Sea sacrifice",
+      "GroupSacrificeHint": "While this category is open, the crew may make a sea sacrifice once per week for 1d3 Disrepute.",
+      "GroupSacrificeShort": "sea sacrifice",
+      "GroupFavoredSlots": "Favored ports",
+      "GroupFavoredSlotsHint": "How many ports the crew may mark as favored while this category is open. If several categories are open, the highest number applies.",
+      "GroupFavoredBonus": "Infamy bonus in a favored port",
+      "GroupFavoredBonusHint": "Status bonus to Influence Infamy in the newest favored port. Each earlier favored port gives +1 more. 0 means no bonus. If several categories are open, the highest bonus applies.",
+      "GroupFavoredShort": "ports {slots}, tales {bonus}",
+      "GroupNeedName": "Enter a category name.",
+      "GroupLast": "At least one category is required.",
+      "NewGroup": "New category",
+      "NoneGroup": "This category has no impositions yet.",
+      "NoneCategories": "No categories yet. Add one to start the Imposition list.",
+      "NoneCategoriesPlayer": "The GM has not added any categories yet.",
+      "Reset": "Clear imposition list",
+      "ResetConfirm": "Clear the current imposition list? Custom services will be lost.",
+      "Exported": "Saved a file with {count} impositions.",
+      "Imported": "Loaded {count} impositions.",
+      "ImportConfirm": "Replace the current list with {count} impositions from the file?",
+      "ImportInvalid": "This file is not an Impositions list.",
+      "ImportEmpty": "The file has no impositions.",
+      "NoneCustom": "Empty. Add a custom imposition.",
+      "NewName": "New imposition",
+      "Text": "Description",
+      "TextHint": "To link a spell, wrap its system name in braces, for example {heal}.",
+      "Tier": "Group",
+      "Cost": "Cost (Disrepute)",
+      "Icon": "Icon",
+      "IconLabels": {
+        "fa-anchor": "Anchor",
+        "fa-arrow-down-to-line": "Dive",
+        "fa-arrows-turn-to-dots": "Evade",
+        "fa-cloud-bolt": "Storm",
+        "fa-coins": "Coins",
+        "fa-crosshairs": "Crosshairs",
+        "fa-dice-d20": "Die",
+        "fa-dragon": "Dragon",
+        "fa-fish-fins": "Fish",
+        "fa-flag": "Flag",
+        "fa-gauge-high": "Speed",
+        "fa-handshake": "Handshake",
+        "fa-hands-holding": "Hands",
+        "fa-heart-pulse": "Healing",
+        "fa-hurricane": "Hurricane",
+        "fa-person-falling": "Falling",
+        "fa-sack-dollar": "Sack",
+        "fa-scroll": "Scroll",
+        "fa-ship": "Ship",
+        "fa-skull": "Skull",
+        "fa-tornado": "Tornado",
+        "fa-wand-sparkles": "Magic",
+        "fa-water": "Water",
+        "fa-wind": "Wind"
+      }
+    },
+    "Cargo": {
+      "provisions": {
+        "Name": "Provisions",
+        "Hint": "Grain, salt meat, rum. Pays in thorps, cheap in great cities."
+      },
+      "spices": {
+        "Name": "Spices",
+        "Hint": "Pepper, saffron, cacao. Small ports barely buy; metropolises overpay."
+      },
+      "textiles": {
+        "Name": "Textiles",
+        "Hint": "Canvas, dyed wool, silk. A steady middle cargo."
+      },
+      "raw": {
+        "Name": "Raw goods",
+        "Hint": "Timber, pelts, ore. Welcome everywhere, especially on plantations."
+      },
+      "luxury": {
+        "Name": "Luxury",
+        "Hint": "Wine, furs, trinkets. Nearly worthless in a thorp, a premium in a large city."
+      },
+      "arms": {
+        "Name": "Arms and gear",
+        "Hint": "Blades, powder, rigging. Naval ports pay well."
+      },
+      "contraband": {
+        "Name": "Contraband",
+        "Hint": "Whatever you cannot haul in daylight. A pirate haven's gold mine; the navy's search warrant."
+      }
+    },
+    "Settlement": {
+      "thorp": {
+        "Name": "Thorp"
+      },
+      "hamlet": {
+        "Name": "Hamlet"
+      },
+      "village": {
+        "Name": "Village"
+      },
+      "smallTown": {
+        "Name": "Small town"
+      },
+      "largeTown": {
+        "Name": "Large town"
+      },
+      "smallCity": {
+        "Name": "Small city"
+      },
+      "largeCity": {
+        "Name": "Large city"
+      },
+      "metropolis": {
+        "Name": "Metropolis"
+      }
+    },
+    "Market": {
+      "pirate": {
+        "Name": "Pirate"
+      },
+      "merchant": {
+        "Name": "Merchant"
+      },
+      "naval": {
+        "Name": "Naval"
+      },
+      "fishing": {
+        "Name": "Fishing"
+      },
+      "plantation": {
+        "Name": "Plantation"
+      },
+      "frontier": {
+        "Name": "Frontier"
+      }
+    },
+    "PortRegion": {
+      "custom": "Custom harbors"
+    },
+    "Macro": {
+      "Injury": {
+        "Name": "Battle scars"
+      },
+      "Ship": {
+        "Name": "Ship management"
+      },
+      "Infamy": {
+        "Name": "Influence Infamy"
+      },
+      "Plunder": {
+        "Name": "Sell Plunder"
+      },
+      "AwardInfamy": {
+        "Name": "Exceptional Daring"
+      },
+      "AwardPlunder": {
+        "Name": "Award Plunder"
+      },
+      "Created": "Pirate Crew Sheet macros are in the \"{folder}\" folder ({count}).",
+      "Failed": "Could not create macros. Check the console (F12)."
+    },
+    "Warning": {
+      "NoParty": "No party actor found.",
+      "NoMembers": "The party has no characters.",
+      "NoStatistic": "This character has no {skill} statistic.",
+      "NoActiveGM": "No active GM is available to write the change.",
+      "NoPermission": "You do not have permission to change the crew ledger.",
+      "NoModule": "The Pirate Crew Sheet module is not loaded.",
+      "GMOnly": "Only the GM can do this.",
+      "InvalidValue": "Invalid value: {field}.",
+      "TransactionFailed": "The action failed: {action}."
+    }
+  }
+}

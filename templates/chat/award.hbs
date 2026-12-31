@@ -1,0 +1,17 @@
+<div class="pf2e chat-card sns-chat-card" data-sns-card="award">
+    <header class="card-header flexrow">
+        <i class="fa-solid {{icon}}"></i>
+        <h3>{{title}}</h3>
+    </header>
+    <div class="card-content">
+        <p>{{summary}}</p>
+        {{#if reason}}
+            <p>{{reason}}</p>
+        {{/if}}
+    </div>
+    <footer class="card-footer">
+        <span>{{localize "PCS.Field.Infamy"}} {{infamy}}</span>
+        <span>{{localize "PCS.Field.Disrepute"}} {{disrepute}}</span>
+        <span>{{localize "PCS.Field.PlunderTotal"}} {{plunder}}</span>
+    </footer>
+</div>

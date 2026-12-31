@@ -1,0 +1,48 @@
+<section class="tab sns-tab {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
+
+    <div class="sns-actions top">
+        {{#if isGM}}
+            <button type="button" data-action="exportLog">
+                <i class="fa-solid fa-file-export"></i> {{localize "PCS.Log.Export"}}
+            </button>
+            <button type="button" data-action="importLog">
+                <i class="fa-solid fa-file-import"></i> {{localize "PCS.Log.Import"}}
+            </button>
+        {{/if}}
+        <button type="button" class="danger" data-action="clearLog" {{disabled (not isGM)}}>
+            <i class="fa-solid fa-trash"></i> {{localize "PCS.Log.Clear"}}
+        </button>
+    </div>
+
+    {{#if canNote}}
+        <div class="sns-log-note">
+            <input type="text" name="logNote" maxlength="500"
+                   placeholder="{{localize "PCS.Log.NotePh"}}" autocomplete="off" />
+            <button type="button" data-action="addLogNote">
+                <i class="fa-solid fa-plus"></i> {{localize "PCS.Log.NoteAdd"}}
+            </button>
+        </div>
+    {{/if}}
+
+    <div class="sns-log-panel">
+        {{#if entries.length}}
+            <ol class="sns-log {{#if @root.isGM}}can-delete{{/if}}">
+                {{#each entries}}
+                    <li class="type-{{entryType}}">
+                        <time>{{stamp}}</time>
+                        <span class="text">{{entryText}}</span>
+                        <em class="who">{{who}}</em>
+                        {{#if @root.isGM}}
+                            <button type="button" class="danger sns-log-delete" data-action="deleteLogEntry"
+                                    data-entry-id="{{entryId}}" data-tooltip="{{localize "PCS.Log.Delete"}}">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        {{/if}}
+                    </li>
+                {{/each}}
+            </ol>
+        {{else}}
+            <p class="sns-empty">{{localize "PCS.Log.Empty"}}</p>
+        {{/if}}
+    </div>
+</section>

@@ -1,0 +1,7 @@
+<nav class="sheet-tabs tabs sns-tabs sns-sub-nav" aria-roledescription="{{localize "SHEETS.FormNavLabel"}}">
+    {{#each tabs as |tab id|}}
+        <a data-action="tab" data-group="{{tab.group}}" data-tab="{{tab.id}}" class="{{tab.cssClass}}">
+            {{#if tab.label}}<span>{{localize tab.label}}</span>{{/if}}
+        </a>
+    {{/each}}
+</nav>

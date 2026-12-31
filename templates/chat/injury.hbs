@@ -1,0 +1,53 @@
+<div class="pf2e chat-card sns-chat-card" data-sns-card="injury">
+    <header class="card-header flexrow">
+        <i class="fa-solid fa-user-injured"></i>
+        <h3>{{localize "PCS.Injury.Title"}}</h3>
+    </header>
+    <div class="card-content">
+        {{#if saved}}
+            <p>
+                <strong>{{localize "PCS.Injury.Resisted"}}</strong>
+                ({{total}} {{localize "PCS.Field.Vs"}} {{localize "PCS.Field.DC"}} {{dc}})
+            </p>
+        {{else}}
+            <div class="sns-injury-result">
+                <img src="{{img}}" alt="{{injuryName}}" />
+                <div>
+                    <strong>{{injuryName}}</strong>
+                    <span>d20: {{roll}}</span>
+                </div>
+            </div>
+            <p>{{injuryText}}</p>
+            {{#if escalated}}
+                <p>{{localize "PCS.Injury.Escalated"}}</p>
+            {{/if}}
+            {{#if excessive}}
+                <p>{{localize "PCS.Injury.Excessive"}}</p>
+            {{/if}}
+            {{#if applied}}
+                <p>{{localize "PCS.Injury.AutoApplied"}}</p>
+            {{/if}}
+        {{/if}}
+    </div>
+    {{#unless saved}}
+        {{#if canApply}}
+            <div class="card-buttons">
+                <button type="button" data-sns-injury-action="apply" data-injury-key="{{injuryKey}}"
+                        data-actor-uuid="{{actorUuid}}">
+                    {{localize "PCS.Injury.Apply"}}
+                </button>
+                {{#if isGM}}
+                    <button type="button" data-sns-injury-action="reroll" data-actor-uuid="{{actorUuid}}">
+                        {{localize "PCS.Injury.Reroll"}}
+                    </button>
+                {{/if}}
+            </div>
+        {{else if isGM}}
+            <div class="card-buttons">
+                <button type="button" data-sns-injury-action="reroll" data-actor-uuid="{{actorUuid}}">
+                    {{localize "PCS.Injury.Reroll"}}
+                </button>
+            </div>
+        {{/if}}
+    {{/unless}}
+</div>

@@ -1,0 +1,123 @@
+<section class="tab sns-tab {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
+
+    <p class="sns-purse">
+        <i class="fa-solid fa-hand-fist"></i>
+        {{localize "PCS.Field.Disrepute"}}: <strong>{{disrepute}}</strong>
+    </p>
+    {{#if isGM}}
+        <div class="sns-actions top">
+            <button type="button" data-action="toggleImpositionCatalog">
+                <i class="fa-solid {{#if editingImpositionCatalog}}fa-check{{else}}fa-pen-to-square{{/if}}"></i>
+                {{#if editingImpositionCatalog}}
+                    {{localize "PCS.Imposition.DoneCatalog"}}
+                {{else}}
+                    {{localize "PCS.Imposition.EditCatalog"}}
+                {{/if}}
+            </button>
+            {{#if (or editingImpositionCatalog (not groups.length))}}
+                <button type="button" data-action="addImpositionGroup">
+                    <i class="fa-solid fa-folder-plus"></i> {{localize "PCS.Imposition.AddGroup"}}
+                </button>
+            {{/if}}
+            <button type="button" data-action="exportImpositions">
+                <i class="fa-solid fa-file-export"></i> {{localize "PCS.Imposition.Export"}}
+            </button>
+            <button type="button" data-action="importImpositions">
+                <i class="fa-solid fa-file-import"></i> {{localize "PCS.Imposition.Import"}}
+            </button>
+        </div>
+    {{/if}}
+    <div class="sns-ship-checks">
+        {{#each spellSaves}}
+            <button type="button" data-action="rollShipSave" data-save="{{slug}}"
+                    data-tooltip="{{@root.spellDCTip}}">
+                <i class="fa-solid {{icon}}"></i>
+                {{label}} {{localize "PCS.Infamy.SpellDC" dc=@root.spellDC}}
+            </button>
+        {{/each}}
+        <button type="button" data-action="rollShipSpellAttack"
+                data-tooltip="{{spellAttackTip}}">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            {{localize "PCS.Infamy.ImpositionSpellAttack" bonus=spellAttackBonus}}
+        </button>
+    </div>
+
+    {{#if groups.length}}
+        {{#each groups}}
+            <fieldset class="sns-imposition-group {{#unless unlocked}}locked{{/unless}}">
+                <legend>
+                    <i class="fa-solid {{#if unlocked}}fa-lock-open{{else}}fa-lock{{/if}}"></i>
+                    {{name}}
+                    <span class="req">({{required}}+ {{localize "PCS.Field.Infamy"}})</span>
+                    {{#if halvesName}}
+                        <span class="req">{{localize "PCS.Imposition.GroupHalvesShort" name=halvesName}}</span>
+                    {{/if}}
+                    {{#if saleBonus}}
+                        <span class="req">{{localize "PCS.Imposition.GroupSaleBonusShort" value=saleBonusLabel}}</span>
+                    {{/if}}
+                    {{#if buyBonus}}
+                        <span class="req">{{localize "PCS.Imposition.GroupBuyBonusShort" value=buyBonusLabel}}</span>
+                    {{/if}}
+                    {{#if sacrifice}}
+                        <span class="req">{{localize "PCS.Imposition.GroupSacrificeShort"}}</span>
+                    {{/if}}
+                    {{#if favoredSlots}}
+                        <span class="req">{{localize "PCS.Imposition.GroupFavoredShort" slots=favoredSlots bonus=favoredBonusLabel}}</span>
+                    {{/if}}
+                    {{#if @root.editingImpositionCatalog}}
+                        <span class="sns-group-tools">
+                            <button type="button" data-action="addImposition" data-tier="{{key}}"
+                                    data-tooltip="{{localize "PCS.Imposition.Add"}}">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                            <button type="button" data-action="editImpositionGroup" data-key="{{key}}"
+                                    data-tooltip="{{localize "PCS.Imposition.EditGroup"}}">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" class="danger" data-action="deleteImpositionGroup" data-key="{{key}}"
+                                    data-tooltip="{{localize "PCS.Imposition.DeleteGroup"}}">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </span>
+                    {{/if}}
+                </legend>
+                <ul class="sns-impositions">
+                    {{#each items}}
+                        <li class="{{#unless unlocked}}locked{{/unless}} {{#unless affordable}}unaffordable{{/unless}}">
+                            <i class="fa-solid {{icon}} glyph"></i>
+                            <div class="body">
+                                <strong>{{name}}</strong>
+                                <p data-tooltip="{{textPlain}}">{{{text}}}</p>
+                            </div>
+                            <div class="buy">
+                                {{#unless @root.editingImpositionCatalog}}
+                                    <span class="cost {{#if discounted}}discounted{{/if}}">
+                                        {{#if discounted}}<s>{{baseCost}}</s>{{/if}}{{cost}}
+                                    </span>
+                                    <button type="button" data-action="buyImposition" data-key="{{key}}"
+                                            {{disabled (or (not @root.editable) (not unlocked) (not affordable))}}>
+                                        <i class="fa-solid fa-cart-shopping"></i>
+                                    </button>
+                                {{/unless}}
+                                {{#if @root.editingImpositionCatalog}}
+                                    <button type="button" data-action="editImposition" data-key="{{key}}"
+                                            data-tooltip="{{localize "PCS.Imposition.Edit"}}">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button type="button" class="danger" data-action="deleteImposition" data-key="{{key}}"
+                                            data-tooltip="{{localize "PCS.Imposition.Delete"}}">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                {{/if}}
+                            </div>
+                        </li>
+                    {{else}}
+                        <li class="sns-empty-row">{{localize "PCS.Imposition.NoneGroup"}}</li>
+                    {{/each}}
+                </ul>
+            </fieldset>
+        {{/each}}
+    {{else}}
+        <p class="sns-empty">{{#if isGM}}{{localize "PCS.Imposition.NoneCategories"}}{{else}}{{localize "PCS.Imposition.NoneCategoriesPlayer"}}{{/if}}</p>
+    {{/if}}
+</section>

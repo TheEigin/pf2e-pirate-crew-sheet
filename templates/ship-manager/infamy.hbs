@@ -1,0 +1,78 @@
+<section class="tab sns-tab {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
+
+    <div class="sns-action-grid">
+        <div class="sns-activity-card compact" data-tooltip="{{localize "PCS.Infamy.ActivityHint"}}">
+            <h3><i class="fa-solid fa-microphone-lines"></i> {{localize "PCS.Infamy.Activity"}}</h3>
+            <p class="sns-traits"><span>{{localize "PCS.Trait.Downtime"}}</span></p>
+            <button type="button" data-action="rollInfamy" {{disabled (not editable)}}>
+                <i class="fa-solid fa-dice-d20"></i> {{localize "PCS.Infamy.Roll"}}
+            </button>
+        </div>
+
+        <div class="sns-activity-card compact" data-tooltip="{{localize "PCS.Daring.ActivityHint"}}">
+            <h3><i class="fa-solid fa-skull"></i> {{localize "PCS.Daring.Activity"}}</h3>
+            <p class="sns-traits"><span>{{localize "PCS.Trait.Downtime"}}</span></p>
+            <button type="button" data-action="rollDaring" {{disabled (not canDaring)}}>
+                <i class="fa-solid fa-dice-d20"></i> {{localize "PCS.Daring.Roll"}}
+            </button>
+        </div>
+
+        {{#if showSacrifice}}
+        <div class="sns-activity-card compact" data-tooltip="{{localize "PCS.Crew.SacrificeActivityHint"}}">
+            <h3><i class="fa-solid fa-fire"></i> {{localize "PCS.Crew.Sacrifice"}}</h3>
+            <button type="button" data-action="sacrifice" {{disabled (or (not editable) (not canSacrifice))}}>
+                <i class="fa-solid fa-dice-d20"></i> {{localize "PCS.Crew.SacrificeDo"}}
+            </button>
+        </div>
+        {{/if}}
+    </div>
+
+    <fieldset>
+        <legend><i class="fa-solid fa-gauge"></i> {{localize "PCS.Infamy.PortLimits"}}</legend>
+        {{#if ports.length}}
+            <table class="sns-table">
+                <thead>
+                    <tr>
+                        <th>{{localize "PCS.Field.Port"}}</th>
+                        <th>{{localize "PCS.Field.Size"}}</th>
+                        <th class="num">{{localize "PCS.Field.Remaining"}}</th>
+                        <th class="num">{{localize "PCS.Field.Favored"}}</th>
+                        <th class="num">{{localize "PCS.Field.Status"}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each ports}}
+                        <tr class="{{#if current}}current{{/if}}">
+                            <td>{{name}}</td>
+                            <td class="dim">{{sizeLabel}}</td>
+                            <td class="num">
+                                {{remaining}} / {{@root.settlementCap}}
+                                {{#if @root.isGM}}
+                                    {{#if gained}}
+                                        <button type="button" class="sns-reset-limit" data-action="resetPortLimit" data-id="{{id}}"
+                                                data-tooltip="{{localize "PCS.Infamy.ResetLimit"}}">
+                                            <i class="fa-solid fa-rotate-left"></i>
+                                        </button>
+                                    {{/if}}
+                                {{/if}}
+                            </td>
+                            <td class="num">
+                                {{#if favored}}<i class="fa-solid fa-star favored"></i>{{else}}—{{/if}}
+                            </td>
+                            <td class="num">
+                                {{#if locked}}
+                                    <i class="fa-solid fa-ban locked" data-tooltip="{{localize "PCS.Infamy.LockedTip"}}"></i>
+                                {{else}}
+                                    <i class="fa-solid fa-check ok"></i>
+                                {{/if}}
+                            </td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        {{else}}
+            <p class="sns-empty">{{#if @root.isGM}}{{localize "PCS.Ports.None"}}{{else}}{{localize "PCS.Ports.NonePlayer"}}{{/if}}</p>
+        {{/if}}
+        <p class="hint">{{localize "PCS.Field.FavoredSlots"}}: {{favoredSlots}}</p>
+    </fieldset>
+</section>
